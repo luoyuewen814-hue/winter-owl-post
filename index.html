@@ -2036,7 +2036,15 @@ async function unseal(){
     try{return {letter:await open(previous),saved:true}}catch{}
   }
   const path=loopback?'api/letters/'+magicId:'letters/'+magicId+'.bin';
-  const r=await magicFetch(path,{},90000).catch(()=>null);
+  let r;
+  for(const backoff of [0,900]){
+    if(backoff){
+      document.querySelector('#tower-entry output').textContent='网络不稳，正在重新取信';
+      await new Promise(done=>setTimeout(done,backoff));
+    }
+    r=await magicFetch(path,{},45000).catch(()=>null);
+    if(!navigator.onLine||r&&r.status<500)break;
+  }
   if(r?.status===404||r?.status===410)throw Error('暂时找不到这封信。刚寄出的信可能还在路上，稍等片刻再试，或向寄信人确认是否已撤回。');
   if(!r?.ok)throw Error('还没有在这里保存过这封信。首次打开请保持联网，再试一次。');
   let letter;

@@ -1,15 +1,21 @@
 // Only the published, generic tower enters Cache Storage. User gifts never do.
-const assets={"icon-180.png":"f2462accfb8fea22c9bbdbb2bc062b363847639d49914103c049d1659f69db60","icon-192.png":"ce039b51ff426cb22e5445e6d593006108f362b4fe639c8da9d58df26771f10e","icon-512.png":"857bad5332596b8ba06c2360c1c8c26814736dbe0e1921824d8fb4c87fafb7aa","manifest.webmanifest":"1cf4eb1b93e23d81048971779d11545db5e1364d4f42e67fecd4a653c0fa12bf","./":"39f1c2723238673a5ab5a948a312b05448d1cf8e54510ccdba2be05cc2adf84a"};
+const assets={"icon-180.png":"f2462accfb8fea22c9bbdbb2bc062b363847639d49914103c049d1659f69db60","icon-192.png":"ce039b51ff426cb22e5445e6d593006108f362b4fe639c8da9d58df26771f10e","icon-512.png":"857bad5332596b8ba06c2360c1c8c26814736dbe0e1921824d8fb4c87fafb7aa","manifest.webmanifest":"1cf4eb1b93e23d81048971779d11545db5e1364d4f42e67fecd4a653c0fa12bf","./":"cc917c0bfe7e612a405601d9d1f5601c5c0c637a6fa3a1b756483d6be7274769"};
 const scope=new URL(self.registration.scope);
 const prefix='winter-tower:'+scope.pathname+':';
-const version=prefix+'c5a2047fb500bc41';
+const version=prefix+'530bdfad1619abd2';
 const absolute=key=>new URL(key,scope).href;
 const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
 async function verified(key){
   const url=absolute(key);
-  for(const cache of ['force-cache','reload']){
-    const res=await fetch(url,{cache,mode:'same-origin',redirect:'error',credentials:'omit'});
-    if(res.status===200 && await digest(await res.clone().arrayBuffer())===assets[key])return res;
+  for(const backoff of [0,600,1800]){
+    if(backoff)await new Promise(done=>setTimeout(done,backoff));
+    try{
+      const res=await fetch(url,{cache:backoff?'reload':'force-cache',mode:'same-origin',redirect:'error',credentials:'omit'});
+      if(res.status===200 && await digest(await res.clone().arrayBuffer())===assets[key])return res;
+    }catch{
+      // A connection can fail halfway through the download. Never cache a partial response.
+      if(!self.navigator.onLine)break;
+    }
   }
   throw Error('Incomplete release: '+key);
 }
