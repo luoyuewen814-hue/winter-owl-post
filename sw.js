@@ -1,8 +1,8 @@
 // Only the published, generic tower enters Cache Storage. User gifts never do.
-const assets={"icon-180.png":"f2462accfb8fea22c9bbdbb2bc062b363847639d49914103c049d1659f69db60","icon-192.png":"ce039b51ff426cb22e5445e6d593006108f362b4fe639c8da9d58df26771f10e","icon-512.png":"857bad5332596b8ba06c2360c1c8c26814736dbe0e1921824d8fb4c87fafb7aa","manifest.webmanifest":"1cf4eb1b93e23d81048971779d11545db5e1364d4f42e67fecd4a653c0fa12bf","./":"ec797545032f5a021ea797b5a744cbd355fcea33760d034fc8c5497250e91bdf"};
+const assets={"icon-180.png":"f2462accfb8fea22c9bbdbb2bc062b363847639d49914103c049d1659f69db60","icon-192.png":"ce039b51ff426cb22e5445e6d593006108f362b4fe639c8da9d58df26771f10e","icon-512.png":"857bad5332596b8ba06c2360c1c8c26814736dbe0e1921824d8fb4c87fafb7aa","manifest.webmanifest":"1cf4eb1b93e23d81048971779d11545db5e1364d4f42e67fecd4a653c0fa12bf","./":"39f1c2723238673a5ab5a948a312b05448d1cf8e54510ccdba2be05cc2adf84a"};
 const scope=new URL(self.registration.scope);
 const prefix='winter-tower:'+scope.pathname+':';
-const version=prefix+'19752998ae6a0188';
+const version=prefix+'c5a2047fb500bc41';
 const absolute=key=>new URL(key,scope).href;
 const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
 async function verified(key){
