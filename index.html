@@ -1550,7 +1550,7 @@ html, body {
 </style>
 <style>
 #tower-entry{position:fixed;inset:0;z-index:200;display:grid;place-content:center;justify-items:center;
- color:#f6dcab;background:radial-gradient(ellipse at 50% 44%,#194554 0,#0b2333 29%,#050d17 71%,#030710);transition:opacity .24s ease-in-out;opacity:.995;will-change:opacity;isolation:isolate}
+ color:#f6dcab;background:radial-gradient(ellipse at 50% 44%,#194554 0,#0b2333 29%,#050d17 71%,#030710);transition:opacity .21s ease-in-out;opacity:1;will-change:opacity;isolation:isolate}
 #tower-entry.arrived{opacity:0;pointer-events:none}
 .tower-runtime #tower-entry .open-file{display:none}
 html:not(.tower-runtime) #tower-entry{display:flex;align-items:center;flex-direction:column;justify-content:safe center;overflow:auto;touch-action:pan-y;padding:24px 20px}
@@ -1562,15 +1562,17 @@ html:not(.tower-runtime) #tower-entry :is(i,output){display:none}
 .open-file details{margin:1rem auto;border:1px solid #f5df9959;border-radius:6px;background:#0003;padding:.7rem 1rem;touch-action:pan-y}
 .open-file summary{color:#ffe2ad;cursor:pointer;text-align:center}
 .open-file article{color:#fff1d4;white-space:pre-wrap;overflow-wrap:anywhere;margin:1.25rem 0 .5rem;font:16px/1.9 "Songti SC",SimSun,serif}
-#tower-entry svg{width:min(58vw,32vh,224px);height:auto;filter:drop-shadow(0 3px 14px #b5d4ce35)}
+#tower-entry .tower-dial{position:relative;width:min(58vw,32vh,224px);aspect-ratio:1}
+#tower-entry .tower-orbit{position:absolute;inset:0;z-index:0;pointer-events:none}
+#tower-entry svg{position:relative;display:block;width:100%;height:auto;filter:drop-shadow(0 3px 14px #b5d4ce35)}
 #tower-entry b{font:400 clamp(18px,4vw,24px)/2 Georgia,"Songti SC",SimSun,serif;letter-spacing:.24em;text-indent:.24em;margin:14px auto 6px}
 #tower-entry output{color:#c6d4cf;font:13px/2 "Songti SC",SimSun,serif;letter-spacing:.28em;text-indent:.28em}
 #tower-entry i{position:relative;width:184px;height:1px;background:#efc67736;margin-top:17px}
 #tower-entry i:before,#tower-entry i:after{content:"";position:absolute;left:0;top:0;background:#ffdda1;box-shadow:0 0 12px 1px #eba85e}
-#tower-entry i:before{width:100%;height:1px;transform-origin:left;transform:scaleX(var(--load,.04));transition:transform .38s ease-out;will-change:transform}
-#tower-entry i:after{width:5px;height:5px;transform:translate(calc(184px * var(--load,.04) - 2px),-2px) rotate(45deg);transition:transform .38s ease-out;will-change:transform}
+#tower-entry i:before{width:100%;height:1px;transform-origin:left;transform:scaleX(var(--load,.04));transition:transform .18s linear;will-change:transform}
+#tower-entry i:after{width:5px;height:5px;transform:translate(calc(184px * var(--load,.04) - 2px),-2px) rotate(45deg);transition:transform .18s linear;will-change:transform}
 @media(prefers-reduced-motion:no-preference){
- #tower-entry g.orbit{transform-origin:100px 100px;animation:tower-spin 32s linear infinite}
+ #tower-entry .tower-orbit{will-change:transform;animation:tower-spin 32s linear infinite}
  @keyframes tower-spin{to{transform:rotate(360deg)}}
 }
 </style>
@@ -1585,17 +1587,17 @@ html:not(.tower-runtime) #tower-entry :is(i,output){display:none}
 if(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'))
   document.documentElement.classList.add('tower-runtime');
 </script>
-<svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true">
+<div class="tower-dial"><div class="tower-orbit"><svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true"><g class="orbit"><circle cx="100" cy="100" r="81" stroke-dasharray=".8 4.5" stroke-width="3" opacity=".56"/>
+ <path d="M100 6l3 11 8 2-8 2-3 11-3-11-8-2 8-2zM100 174l3 7-3 7-3-7zM12 100l7-3 7 3-7 3zM174 100l7-3 7 3-7 3z" fill="#fff1c9"/></g></svg></div><svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true">
  <circle cx="100" cy="100" r="85" opacity=".34"/><circle cx="100" cy="100" r="77" opacity=".64"/>
- <g class="orbit"><circle cx="100" cy="100" r="81" stroke-dasharray=".8 4.5" stroke-width="3" opacity=".56"/>
- <path d="M100 6l3 11 8 2-8 2-3 11-3-11-8-2 8-2zM100 174l3 7-3 7-3-7zM12 100l7-3 7 3-7 3zM174 100l7-3 7 3-7 3z" fill="#fff1c9"/></g>
+ 
  <path opacity=".5" d="M36 118Q100 44 164 118M42 101Q100 159 158 101M66 42Q78 87 142 151" stroke-dasharray="1 3"/>
  <path d="M135 52a15 15 0 1 0 14 21 18 18 0 0 1-14-21Z" fill="#fce6b4"/>
  <path fill="#0b2635" d="M44 143l12-7v-29h-3l10-26 10 26h-3v12l11-11V88l-4-3 8-13 10-32 10 32 8 13-4 3v28l14-12h13l5-16 9 25h-3v24l10 6z"/>
  <path d="M95 42V29l14 3-14 4M80 85h30m-54 23h14m11-17h28m-38 32 17-15 18 15v20m-16 0v-11q5-9 10 0v11m9-26h22l-8-13m8 13v26m-7-26v26m-71 5h94m-81 5h68" />
  <path stroke="#ffe0a1" stroke-width="2.5" d="M62 114v7m26-24v6m7-6v6m7-6v6m13 19v8m25-13v6m-60 2v5"/>
  <path fill="#f6dda2" d="M56 51l2 7 6 2-6 2-2 7-2-7-6-2 6-2zM160 82l1 4 4 1-4 1-1 4-1-4-4-1 4-1zM100 158l3 5-3 5-3-5z"/>
-</svg><b>小孩的魔法楼</b><output>展开星图</output><i></i>
+</svg></div><b>小孩的魔法楼</b><output>展开星图</output><i></i>
 <section class="open-file">
 <p>这是一份离线 3D 作品。当前预览无法运行互动，请先把 HTML 文件保存到本机。</p>
 <p><strong>电脑或安卓</strong>　从文件管理器选择用新版浏览器打开，例如 Chrome 或 Edge。</p>
@@ -1859,7 +1861,7 @@ For more information, please refer to <http://unlicense.org>
 -->
 <script id="tower-loader">// Only the six immutable, same-origin packs can be staged or executed here.
 (()=>{
-  const spec={"code":[{"name":"tower-7f80ab5952c77a43988a.bin","digest":"7f80ab5952c77a43988a678295ff0563ee9c3ee927cca627ba7977c689a40502","size":423017},{"name":"tower-95cf01daad89bcda679c.bin","digest":"95cf01daad89bcda679c20d437306a2e11ea344859c2be3515c2dc6a9c189d84","size":423017}],"models":[{"name":"tower-3d14e04f1407ede59f6c.bin","digest":"3d14e04f1407ede59f6c4deb97c81f91ea0e98539d3a0751600e53a993b79815","size":542472},{"name":"tower-5095d0f56b9698403ef7.bin","digest":"5095d0f56b9698403ef703faa4f7664cd41994948acbcc8e31bf590343f0fa61","size":542472},{"name":"tower-a3cfa1b888140dfc1698.bin","digest":"a3cfa1b888140dfc1698defc9be153320bd11920a8a39956099e738c562997ce","size":542472},{"name":"tower-a3dc2dbb5a2f573577cf.bin","digest":"a3dc2dbb5a2f573577cf66fee330268b7342d982df4356704a6f02200b071389","size":542472}],"start":"\n  import {beginPainting} from '@tower/scene/surfaceQueue.js';\n  import {HOUSES} from '@tower/contracts.js';\n  beginPainting(HOUSES);\n  import(\"@tower/main.js\");\n"};
+  const spec={"code":[{"name":"tower-ad9499716eaa2ad7aad8.bin","digest":"ad9499716eaa2ad7aad83f84d7ff64cd201bec4c695b3b642950ad996cc7ae0a","size":424741},{"name":"tower-a2ae4d27dac04afaaf2d.bin","digest":"a2ae4d27dac04afaaf2d2b0c95249479342617fbd76cbf03db31c5e97eb7b8cf","size":424740}],"models":[{"name":"tower-3d14e04f1407ede59f6c.bin","digest":"3d14e04f1407ede59f6c4deb97c81f91ea0e98539d3a0751600e53a993b79815","size":542472},{"name":"tower-5095d0f56b9698403ef7.bin","digest":"5095d0f56b9698403ef703faa4f7664cd41994948acbcc8e31bf590343f0fa61","size":542472},{"name":"tower-a3cfa1b888140dfc1698.bin","digest":"a3cfa1b888140dfc1698defc9be153320bd11920a8a39956099e738c562997ce","size":542472},{"name":"tower-a3dc2dbb5a2f573577cf.bin","digest":"a3dc2dbb5a2f573577cf66fee330268b7342d982df4356704a6f02200b071389","size":542472}],"start":"\n  import {beginPainting} from '@tower/scene/surfaceQueue.js';\n  import {HOUSES} from '@tower/contracts.js';\n  beginPainting(HOUSES);\n  import(\"@tower/main.js\");\n"};
   const streaming=document.currentScript.hasAttribute('data-stream');
   const card=document.getElementById('tower-entry'),label=card.querySelector('output');
   card.style.setProperty('--load','0');
@@ -1903,10 +1905,12 @@ For more information, please refer to <http://unlicense.org>
       ready?'请用较新版 Safari 或 Chrome 打开，确认浏览器已启用 WebGL 2。':
       '请换一个网络后重试。已保存的部分可以继续使用。',true);
   }
+  let drawn=-1;
   function show(){
     if(stopped)return;
     const load=.56*previous/100+.44*scene;
-    card.style.setProperty('--load',String(load));
+    const level=Math.floor(load*1000);
+    if(level!==drawn){drawn=level;card.style.setProperty('--load',String(load));}
     const text=(retries?'正在重连':ready?stageName:'正在加载')+' · '+Math.min(99,Math.floor(load*100))+'%';
     if(label.textContent!==text)label.textContent=text;
   }
@@ -1928,7 +1932,13 @@ For more information, please refer to <http://unlicense.org>
     try{if('caches' in window&&(streaming||!navigator.serviceWorker?.controller||!(await caches.match(new URL(spec.code[0].name,root).href))))return await caches.open(pending)}catch{}
     return null;
   };
-  const cache=stage();
+  const cache=stage(),writes=[];
+  // Persist only verified bytes, without making the decoder wait for disk I/O.
+  function persist(url,bytes){
+    writes.push(cache.then(store=>store?.put(url,new Response(bytes,{
+      headers:{'Content-Type':'application/octet-stream'}
+    }))).catch(()=>{}));
+  }
   // On the initial scan, accept bytes directly from the HTML parser. No
   // dependency on a second HTTPS request for the runtime or any 3D asset.
   const incoming=new Map();
@@ -1936,7 +1946,7 @@ For more information, please refer to <http://unlicense.org>
     let release;
     for(const part of all){
       const data=new Promise(resolve=>{release=resolve});
-      incoming.set(part,{data,release,blocks:[],bytes:0});
+      incoming.set(part,{data,release,bytes:0});
     }
     window.__towerBlock=(index,encoded,final)=>{
       const part=all[index],entry=incoming.get(part);
@@ -1947,13 +1957,14 @@ For more information, please refer to <http://unlicense.org>
         for(let i=0;i<b.length;i++)b[i]=raw.charCodeAt(i);
         return b;
       })();
-      entry.blocks.push(bytes);entry.bytes+=bytes.length;
+      if(entry.bytes+bytes.length>part.size){
+        entry.done=true;entry.release(null);return;
+      }
+      entry.buffer??=new Uint8Array(part.size);
+      entry.buffer.set(bytes,entry.bytes);entry.bytes+=bytes.length;
       loaded.set(part,entry.bytes);progress();
       if(final){
-        const out=new Uint8Array(entry.bytes);
-        let offset=0;
-        for(const b of entry.blocks){out.set(b,offset);offset+=b.length}
-        entry.blocks=[];entry.done=true;entry.release(out);
+        entry.done=true;entry.release(entry.bytes===part.size?entry.buffer:null);
       }
     };
     document.addEventListener('DOMContentLoaded',()=>{
@@ -1962,15 +1973,16 @@ For more information, please refer to <http://unlicense.org>
     },{once:true});
   }
   async function piece(part,priority){
-    const url=new URL(part.name,root).href,store=await cache;
+    const url=new URL(part.name,root).href;
     if(streaming){
       const data=await incoming.get(part).data;
       incoming.delete(part);
       if(data&&await valid(part,data)){
-        if(store)try{await store.put(url,new Response(data,{headers:{'Content-Type':'application/octet-stream'}}))}catch{}
+        persist(url,data);
         return data;
       }
     }
+    const store=await cache;
     if(store){
       try{
         const saved=await store.match(url);
@@ -2009,7 +2021,7 @@ For more information, please refer to <http://unlicense.org>
         }else{const bytes=new Uint8Array(await res.arrayBuffer());data.set(bytes);offset=bytes.length;}
         if(offset!==part.size||!await valid(part,data))throw Error('Incomplete transfer');
         clearTimeout(timer);loaded.set(part,part.size);progress();
-        if(store)try{await store.put(url,new Response(data,{headers:{'Content-Type':'application/octet-stream'}}))}catch{}
+        if(store)persist(url,data);
         return data;
       }catch(error){
         request.abort();loaded.delete(part);
@@ -2023,6 +2035,37 @@ For more information, please refer to <http://unlicense.org>
     for(let i=0;i<bytes.length;i+=24576)result+=btoa(String.fromCharCode(...bytes.subarray(i,i+24576)));
     return result;
   }
+  function moduleMap(sources,standalone=false){
+    const imports={},encoder=new TextEncoder();
+    for(const [id,src] of Object.entries(sources)){
+      imports[id]=standalone||!URL.createObjectURL
+        ?'data:text/javascript;base64,'+base64(encoder.encode(src))
+        :URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+    }
+    // Blob URLs remain valid for lazy imports until this document is unloaded.
+    return JSON.stringify({imports});
+  }
+  // Only a standalone file needs a base64 archive and self-contained module URLs.
+  function giftAssets(sources,parts){
+    return ()=>{
+      const bytes=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));
+      let offset=0;
+      for(const part of parts){bytes.set(part,offset);offset+=part.length;}
+      return {archive:'globalThis.__TOWER_EMBEDDED_GLBS__='+JSON.stringify(base64(bytes)),map:moduleMap(sources,true)};
+    };
+  }
+  function decode(parts){
+    // The pieces are fetched concurrently but gzip needs their verified bytes
+    // in order. Start inflating the first one while later ones are in transit.
+    let index=0;
+    const input=new ReadableStream({
+      async pull(controller){
+        controller.enqueue(await parts[index++]);
+        if(index===parts.length)controller.close();
+      }
+    });
+    return new Response(input.pipeThrough(new DecompressionStream('gzip'))).json();
+  }
   function script(type,text){
     const s=document.createElement('script');if(type)s.type=type;
     s.textContent=text;s.onerror=failed;document.body.append(s);return s;
@@ -2031,30 +2074,29 @@ For more information, please refer to <http://unlicense.org>
     progress();
     // Give the runtime a head start. Even on hosts that ignore fetch priority
     // the room and its shaders can now be built during the model transfer.
-    const code=await Promise.all(spec.code.map(p=>piece(p,'high')));
-    const models=Promise.all(spec.models.map(p=>piece(p,'low'))).then(async parts=>{
-      const bytes=new Uint8Array(await new Blob(parts).arrayBuffer());
-      const archive=base64(bytes);
-      // Preserve the literal archive for giftFile.js, including on file: exports.
-      script('','globalThis.__TOWER_EMBEDDED_GLBS__='+JSON.stringify(archive));
-      return archive;
-    });
+    const code=spec.code.map(p=>piece(p,'high'));
+    const scripts=decode(code);
+    scripts.catch(failed);
+    await Promise.all(code);
+    const parts=spec.models.map(p=>piece(p,'low'));
+    const models=Promise.all(parts);
     models.catch(failed);
-    globalThis.__TOWER_EMBEDDED_GLBS__=models;
-    const bin=new Blob(code);
-    const text=await new Response(bin.stream().pipeThrough(new DecompressionStream('gzip'))).text();
-    const sources=JSON.parse(text),imports={},encoder=new TextEncoder();
-    for(const [id,src] of Object.entries(sources))imports[id]='data:text/javascript;base64,'+base64(encoder.encode(src));
+    const decoded=decode(parts);
+    decoded.catch(failed);
+    globalThis.__TOWER_EMBEDDED_GLBS__=decoded;
+    const sources=await scripts;
     if(stopped)return;
-    script('importmap',JSON.stringify({imports}));
+    script('importmap',moduleMap(sources));
     addEventListener('unhandledrejection',failed,{once:true});
     script('module',spec.start);
-    await models;
+    const verified=await models;
     if(stopped)return;
+    document.getElementById('tower-loader').giftAssets=giftAssets(sources,verified);
     ready=true;previous=100;lastByte=Date.now();show();
     if(help.parentNode===card)help.remove();
     if(isSecureContext&&'serviceWorker' in navigator){
-      navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+      await Promise.all(writes);
+      navigator.serviceWorker.register('./sw.js?v='+spec.code[0].digest.slice(0,14),{updateViaCache:'none'}).then(reg=>{
         if(reg.active&&!reg.installing&&!reg.waiting&&cache)cache.then(staged=>{
           if(staged)reg.update().catch(()=>{});
         });
@@ -2063,5 +2105,7 @@ For more information, please refer to <http://unlicense.org>
   }
   run().catch(failed);
 })();
+
+
 </script>
 </body></html>

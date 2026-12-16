@@ -1,8 +1,8 @@
 // Only the published, generic tower enters Cache Storage. User gifts never do.
-const assets={"icon-180.png":"f2462accfb8fea22c9bbdbb2bc062b363847639d49914103c049d1659f69db60","icon-192.png":"ce039b51ff426cb22e5445e6d593006108f362b4fe639c8da9d58df26771f10e","icon-512.png":"857bad5332596b8ba06c2360c1c8c26814736dbe0e1921824d8fb4c87fafb7aa","manifest.webmanifest":"1501a92eb7564a2f573837d2eeff2cb2120a45cb88a1262c950ff94b99ccb7da","tower-7f80ab5952c77a43988a.bin":"7f80ab5952c77a43988a678295ff0563ee9c3ee927cca627ba7977c689a40502","tower-95cf01daad89bcda679c.bin":"95cf01daad89bcda679c20d437306a2e11ea344859c2be3515c2dc6a9c189d84","tower-3d14e04f1407ede59f6c.bin":"3d14e04f1407ede59f6c4deb97c81f91ea0e98539d3a0751600e53a993b79815","tower-5095d0f56b9698403ef7.bin":"5095d0f56b9698403ef703faa4f7664cd41994948acbcc8e31bf590343f0fa61","tower-a3cfa1b888140dfc1698.bin":"a3cfa1b888140dfc1698defc9be153320bd11920a8a39956099e738c562997ce","tower-a3dc2dbb5a2f573577cf.bin":"a3dc2dbb5a2f573577cf66fee330268b7342d982df4356704a6f02200b071389","./":"e83c93df0e6d8a777d6669b7988c3f8a2ee09a705dea2687a89c76d73558e029"};
+const assets={"icon-180.png":"f2462accfb8fea22c9bbdbb2bc062b363847639d49914103c049d1659f69db60","icon-192.png":"ce039b51ff426cb22e5445e6d593006108f362b4fe639c8da9d58df26771f10e","icon-512.png":"857bad5332596b8ba06c2360c1c8c26814736dbe0e1921824d8fb4c87fafb7aa","manifest.webmanifest":"1501a92eb7564a2f573837d2eeff2cb2120a45cb88a1262c950ff94b99ccb7da","tower-ad9499716eaa2ad7aad8.bin":"ad9499716eaa2ad7aad83f84d7ff64cd201bec4c695b3b642950ad996cc7ae0a","tower-a2ae4d27dac04afaaf2d.bin":"a2ae4d27dac04afaaf2d2b0c95249479342617fbd76cbf03db31c5e97eb7b8cf","tower-3d14e04f1407ede59f6c.bin":"3d14e04f1407ede59f6c4deb97c81f91ea0e98539d3a0751600e53a993b79815","tower-5095d0f56b9698403ef7.bin":"5095d0f56b9698403ef703faa4f7664cd41994948acbcc8e31bf590343f0fa61","tower-a3cfa1b888140dfc1698.bin":"a3cfa1b888140dfc1698defc9be153320bd11920a8a39956099e738c562997ce","tower-a3dc2dbb5a2f573577cf.bin":"a3dc2dbb5a2f573577cf66fee330268b7342d982df4356704a6f02200b071389","./":"8bae2c1242f4e88f0dfb8d76ffe2f4797aeb64d721d1c976d4ea1d36cdb0046e"};
 const scope=new URL(self.registration.scope);
 const prefix='winter-tower:'+scope.pathname+':';
-const version=prefix+'00b4b806a7101d76';
+const version=prefix+'d6521fbb5c944fb0';
 const absolute=key=>new URL(key,scope).href;
 const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
 async function verified(key){
@@ -59,7 +59,7 @@ self.addEventListener('fetch',event=>{
   const url=new URL(req.url);
   if(url.origin!==scope.origin||!url.pathname.startsWith(scope.pathname))return;
   const rel=url.pathname.slice(scope.pathname.length);
-  const key=rel===''||rel==='index.html'||rel==='start.html'||rel==='go.html'?'./':rel;
+  const key=rel===''||rel==='index.html'||rel==='start.html'||rel==='go.html'||rel==='play.html'?'./':rel;
   if(!Object.prototype.hasOwnProperty.call(assets,key))return;
   event.respondWith((async()=>{
     const cache=await caches.open(version);
@@ -72,3 +72,4 @@ self.addEventListener('fetch',event=>{
     }catch{ return fetch(req); }
   })());
 });
+
