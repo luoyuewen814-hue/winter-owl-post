@@ -1859,7 +1859,8 @@ For more information, please refer to <http://unlicense.org>
 -->
 <script id="tower-loader">// Only the six immutable, same-origin packs can be staged or executed here.
 (()=>{
-  const spec={"code":[{"name":"tower-5764878b40414ee19c46.bin","digest":"5764878b40414ee19c4638f598970e0ae0bda11cbb134fd1cbbead4a31fe5460","size":570349},{"name":"tower-2a8a76c95c50f7616204.bin","digest":"2a8a76c95c50f7616204f1d226d619dc88b87dd62a9eea5dc3deb57cf8822614","size":570349}],"models":[{"name":"tower-3d14e04f1407ede59f6c.bin","digest":"3d14e04f1407ede59f6c4deb97c81f91ea0e98539d3a0751600e53a993b79815","size":542472},{"name":"tower-5095d0f56b9698403ef7.bin","digest":"5095d0f56b9698403ef703faa4f7664cd41994948acbcc8e31bf590343f0fa61","size":542472},{"name":"tower-a3cfa1b888140dfc1698.bin","digest":"a3cfa1b888140dfc1698defc9be153320bd11920a8a39956099e738c562997ce","size":542472},{"name":"tower-a3dc2dbb5a2f573577cf.bin","digest":"a3dc2dbb5a2f573577cf66fee330268b7342d982df4356704a6f02200b071389","size":542472}],"start":"\n  import {beginPainting} from '@tower/scene/surfaceQueue.js';\n  import {HOUSES} from '@tower/contracts.js';\n  beginPainting(HOUSES);\n  import(\"@tower/main.js\");\n"};
+  const spec={"code":[{"name":"tower-7f80ab5952c77a43988a.bin","digest":"7f80ab5952c77a43988a678295ff0563ee9c3ee927cca627ba7977c689a40502","size":423017},{"name":"tower-95cf01daad89bcda679c.bin","digest":"95cf01daad89bcda679c20d437306a2e11ea344859c2be3515c2dc6a9c189d84","size":423017}],"models":[{"name":"tower-3d14e04f1407ede59f6c.bin","digest":"3d14e04f1407ede59f6c4deb97c81f91ea0e98539d3a0751600e53a993b79815","size":542472},{"name":"tower-5095d0f56b9698403ef7.bin","digest":"5095d0f56b9698403ef703faa4f7664cd41994948acbcc8e31bf590343f0fa61","size":542472},{"name":"tower-a3cfa1b888140dfc1698.bin","digest":"a3cfa1b888140dfc1698defc9be153320bd11920a8a39956099e738c562997ce","size":542472},{"name":"tower-a3dc2dbb5a2f573577cf.bin","digest":"a3dc2dbb5a2f573577cf66fee330268b7342d982df4356704a6f02200b071389","size":542472}],"start":"\n  import {beginPainting} from '@tower/scene/surfaceQueue.js';\n  import {HOUSES} from '@tower/contracts.js';\n  beginPainting(HOUSES);\n  import(\"@tower/main.js\");\n"};
+  const streaming=document.currentScript.hasAttribute('data-stream');
   const card=document.getElementById('tower-entry'),label=card.querySelector('output');
   card.style.setProperty('--load','0');
   const all=[...spec.code,...spec.models],sum=all.reduce((n,p)=>n+p.size,0);
@@ -1878,7 +1879,7 @@ For more information, please refer to <http://unlicense.org>
       const button=document.createElement('button');
       button.type='button';button.textContent='重新加载';
       button.style.cssText='display:block;margin:14px auto 0;border:1px solid #b69a62;border-radius:25px;color:#f6dcab;background:#101e2e;padding:10px 24px;cursor:pointer;font:inherit;touch-action:manipulation';
-      button.onclick=()=>location.reload();help.append(button);
+      button.onclick=()=>streaming?location.replace(new URL('start.html',root)):location.reload();help.append(button);
     }
   }
   function unsupported(){
@@ -1892,7 +1893,7 @@ For more information, please refer to <http://unlicense.org>
     if(document.hidden){lastByte=Date.now();return;}
     if(ready&&Date.now()-lastByte>30000){failed();return;}
     if(Date.now()-lastByte>8500&&!ready&&!stopped&&!help.textContent)
-      note(inline?'网络较慢，可点右上角「…」用系统浏览器打开。':'网络较慢，仍在加载。可尝试切换 Wi-Fi 或移动网络。');
+      note(inline?'网络较慢，可点右上角「…」用系统浏览器打开。':'网络较慢，仍在加载。可尝试切换 Wi-Fi 或移动网络。',true);
   },1000);
   function failed(){
     if(stopped||!card.isConnected||card.classList.contains('arrived'))return;
@@ -1924,12 +1925,52 @@ For more information, please refer to <http://unlicense.org>
   const valid=async(part,bytes)=>bytes.length===part.size&&await digest(bytes)===part.digest;
   // Partial downloads are isolated from the last working offline release.
   const stage=async()=>{
-    try{if('caches' in window&&(!navigator.serviceWorker?.controller||location.pathname.endsWith('/start.html')&&!(await caches.match(new URL(spec.code[0].name,root).href))))return await caches.open(pending)}catch{}
+    try{if('caches' in window&&(streaming||!navigator.serviceWorker?.controller||!(await caches.match(new URL(spec.code[0].name,root).href))))return await caches.open(pending)}catch{}
     return null;
   };
   const cache=stage();
+  // On the initial scan, accept bytes directly from the HTML parser. No
+  // dependency on a second HTTPS request for the runtime or any 3D asset.
+  const incoming=new Map();
+  if(streaming){
+    let release;
+    for(const part of all){
+      const data=new Promise(resolve=>{release=resolve});
+      incoming.set(part,{data,release,blocks:[],bytes:0});
+    }
+    window.__towerBlock=(index,encoded,final)=>{
+      const part=all[index],entry=incoming.get(part);
+      document.currentScript?.remove();
+      if(!entry||entry.done||stopped)return;
+      const bytes=Uint8Array.fromBase64?.(encoded)??(()=>{
+        const raw=atob(encoded),b=new Uint8Array(raw.length);
+        for(let i=0;i<b.length;i++)b[i]=raw.charCodeAt(i);
+        return b;
+      })();
+      entry.blocks.push(bytes);entry.bytes+=bytes.length;
+      loaded.set(part,entry.bytes);progress();
+      if(final){
+        const out=new Uint8Array(entry.bytes);
+        let offset=0;
+        for(const b of entry.blocks){out.set(b,offset);offset+=b.length}
+        entry.blocks=[];entry.done=true;entry.release(out);
+      }
+    };
+    document.addEventListener('DOMContentLoaded',()=>{
+      for(const entry of incoming.values())if(!entry.done)entry.release(null);
+      delete window.__towerBlock;
+    },{once:true});
+  }
   async function piece(part,priority){
     const url=new URL(part.name,root).href,store=await cache;
+    if(streaming){
+      const data=await incoming.get(part).data;
+      incoming.delete(part);
+      if(data&&await valid(part,data)){
+        if(store)try{await store.put(url,new Response(data,{headers:{'Content-Type':'application/octet-stream'}}))}catch{}
+        return data;
+      }
+    }
     if(store){
       try{
         const saved=await store.match(url);
@@ -2012,8 +2053,13 @@ For more information, please refer to <http://unlicense.org>
     if(stopped)return;
     ready=true;previous=100;lastByte=Date.now();show();
     if(help.parentNode===card)help.remove();
-    if(isSecureContext&&'serviceWorker' in navigator)
-      navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
+    if(isSecureContext&&'serviceWorker' in navigator){
+      navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+        if(reg.active&&!reg.installing&&!reg.waiting&&cache)cache.then(staged=>{
+          if(staged)reg.update().catch(()=>{});
+        });
+      }).catch(()=>{});
+    }
   }
   run().catch(failed);
 })();
